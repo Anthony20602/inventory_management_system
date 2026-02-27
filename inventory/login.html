@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Aspire Inventory</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="login-body">
+
+    <div class="login-card">
+        <!-- Logo -->
+        <div class="login-logo">
+            <div class="login-logo-icon">
+                <span class="material-icons">inventory_2</span>
+            </div>
+            <h1>Aspire Inventory</h1>
+            <p>Sign in to your account</p>
+        </div>
+
+        <!-- Form -->
+        <form id="login-form" autocomplete="on">
+            <div class="form-group">
+                <label for="login-username">Username</label>
+                <div class="input-with-icon">
+                    <span class="material-icons input-icon">person</span>
+                    <input
+                        type="text"
+                        id="login-username"
+                        placeholder="Enter username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="login-password">Password</label>
+                <div class="input-with-icon">
+                    <span class="material-icons input-icon">lock</span>
+                    <input
+                        type="password"
+                        id="login-password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+            </div>
+
+            <div class="login-error" id="login-error" style="display:none;"></div>
+
+            <button type="submit" class="btn btn-primary login-btn" id="login-btn">
+                <span>Sign In</span>
+            </button>
+        </form>
+
+        <!-- Demo accounts -->
+        <div class="demo-accounts">
+            <p class="demo-title">Demo accounts</p>
+            <div class="demo-grid">
+                <div class="demo-item demo-admin">
+                    <span class="role-badge role-admin">Admin</span>
+                    <span>admin / admin123</span>
+                </div>
+                <div class="demo-item demo-manager">
+                    <span class="role-badge role-manager">Manager</span>
+                    <span>manager / manager123</span>
+                </div>
+                <div class="demo-item demo-viewer">
+                    <span class="role-badge role-viewer">Viewer</span>
+                    <span>viewer / viewer123</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+</body>
+</html>

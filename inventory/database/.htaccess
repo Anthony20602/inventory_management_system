@@ -1,0 +1,3 @@
+# Deny direct HTTP access to database files
+Order Allow,Deny
+Deny from all

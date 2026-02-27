@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <!-- Auth loading overlay -->
+    <div id="auth-loader" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-primary, #f5f5f5);z-index:9999;gap:1.2rem">
+        <span class="material-icons" style="font-size:2.5rem;color:var(--primary-color,#1976d2)">inventory_2</span>
+        <div class="spinner"></div>
+    </div>
+
+    <div id="app" style="display:none">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-title">
+                    <span class="material-icons header-icon">inventory_2</span>
+                    <h1>Inventory Management</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="user-info" id="user-info">
+                        <span class="user-full-name" id="current-full-name"></span>
+                        <span class="role-badge" id="current-role-badge"></span>
+                    </div>
+                    <button id="audit-log-btn" class="btn btn-outline" style="display:none;" title="Audit Log">
+                        <span class="material-icons">history</span>
+                        <span>Audit Log</span>
+                    </button>
+                    <button id="export-csv-btn" class="btn btn-outline" title="Export CSV">
+                        <span class="material-icons">download</span>
+                        <span>Export CSV</span>
+                    </button>
+                    <button id="add-item-btn" class="btn btn-primary">
+                        <span class="material-icons">add</span>
+                        <span>Add Item</span>
+                    </button>
+                    <button id="logout-btn" class="btn btn-logout" title="Logout">
+                        <span class="material-icons">logout</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="loading-screen" id="loading-screen">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="content-wrapper" id="content-wrapper" style="display: none;">
+                <section class="summary-section">
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background-color: #EEF2FF;">
+                            <span class="material-icons" style="color: #4F46E5;">inventory_2</span>
+                        </div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="total-items">0</div>
+                            <div class="summary-label">Total Items</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background-color: #DCFCE7;">
+                            <span class="material-icons" style="color: #22C55E;">check_circle</span>
+                        </div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="in-stock-count">0</div>
+                            <div class="summary-label">In Stock</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background-color: #FFF7ED;">
+                            <span class="material-icons" style="color: #F97316;">warning_amber</span>
+                        </div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="low-stock-count">0</div>
+                            <div class="summary-label">Low Stock</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background-color: #DBEAFE;">
+                            <span class="material-icons" style="color: #2563EB;">local_shipping</span>
+                        </div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="ordered-count">0</div>
+                            <div class="summary-label">Ordered</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-icon" style="background-color: #F1F5F9;">
+                            <span class="material-icons" style="color: #64748B;">block</span>
+                        </div>
+                        <div class="summary-info">
+                            <div class="summary-value" id="discontinued-count">0</div>
+                            <div class="summary-label">Discontinued</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Inventory Assistant Panel -->
+                <section class="ai-section" id="ai-section">
+                    <div class="ai-header">
+                        <div class="ai-title">
+                            <span class="material-icons ai-icon">auto_awesome</span>
+                            <div>
+                                <h2>AI Inventory Assistant</h2>
+                                <p class="ai-subtitle">Powered by Llama 3.3 · Groq</p>
+                            </div>
+                        </div>
+                        <button id="ai-analyze-btn" class="btn btn-ai">
+                            <span class="material-icons">psychology</span>
+                            <span>Analyze Inventory</span>
+                        </button>
+                    </div>
+
+                    <!-- Idle state -->
+                    <div class="ai-idle" id="ai-idle">
+                        <span class="material-icons ai-idle-icon">tips_and_updates</span>
+                        <p>Click <strong>Analyze Inventory</strong> to get an AI-powered health report and restocking recommendations.</p>
+                    </div>
+
+                    <!-- Loading state -->
+                    <div class="ai-loading" id="ai-loading" style="display:none;">
+                        <div class="ai-spinner"></div>
+                        <p>Analyzing your inventory…</p>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="ai-results" id="ai-results" style="display:none;">
+                        <div class="ai-results-grid">
+                            <!-- Analysis narrative -->
+                            <div class="ai-card ai-card-analysis">
+                                <div class="ai-card-header">
+                                    <span class="material-icons">assessment</span>
+                                    <span>Inventory Analysis</span>
+                                </div>
+                                <p class="ai-analysis-text" id="ai-analysis-text"></p>
+                                <span class="ai-timestamp" id="ai-timestamp"></span>
+                            </div>
+
+                            <!-- Restock recommendations -->
+                            <div class="ai-card ai-card-restock">
+                                <div class="ai-card-header">
+                                    <span class="material-icons">playlist_add_check</span>
+                                    <span>Restock Priorities</span>
+                                </div>
+                                <ul class="ai-restock-list" id="ai-restock-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error state -->
+                    <div class="ai-error" id="ai-error" style="display:none;">
+                        <span class="material-icons">error_outline</span>
+                        <p id="ai-error-text">Something went wrong.</p>
+                    </div>
+                </section>
+
+                <section class="filter-section">
+                    <div class="search-box">
+                        <span class="material-icons search-icon">search</span>
+                        <input type="text" id="search-input" placeholder="Search by name or category…" autocomplete="off">
+                    </div>
+                    <select id="category-filter" class="filter-select">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="status-filter" class="filter-select">
+                        <option value="">All Statuses</option>
+                        <option value="inStock">In Stock</option>
+                        <option value="lowStock">Low Stock</option>
+                        <option value="ordered">Ordered</option>
+                        <option value="discontinued">Discontinued</option>
+                    </select>
+                </section>
+
+                <section class="table-section">
+                    <div class="table-container">
+                        <table class="inventory-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-id">ID</th>
+                                    <th class="col-name">NAME</th>
+                                    <th class="col-category">CATEGORY</th>
+                                    <th class="col-quantity">QUANTITY</th>
+                                    <th class="col-status">STATUS</th>
+                                    <th class="col-actions">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-tbody">
+                            </tbody>
+                        </table>
+                        <div class="empty-state" id="empty-state" style="display: none;">
+                            <span class="material-icons empty-icon">inbox</span>
+                            <p>No items found</p>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="table-footer">
+                    <span id="items-count">Showing 0 of 0 items</span>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Item</h2>
+                <button class="modal-close" id="modal-close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="item-form">
+                <div class="form-group">
+                    <label for="item-id">Item ID</label>
+                    <input type="text" id="item-id" placeholder="e.g. 001" required>
+                    <span class="error-message" id="id-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="item-name">Name</label>
+                    <input type="text" id="item-name" placeholder="e.g. Wireless Mouse" required>
+                    <span class="error-message" id="name-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="item-quantity">Quantity</label>
+                    <input type="number" id="item-quantity" placeholder="e.g. 50" min="0" required>
+                    <span class="error-message" id="quantity-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="item-category">Category</label>
+                    <input type="text" id="item-category" placeholder="e.g. Electronics" required>
+                    <span class="error-message" id="category-error"></span>
+                </div>
+                <div class="form-group">
+                    <label for="item-status">Status</label>
+                    <select id="item-status" required>
+                        <option value="inStock">In Stock</option>
+                        <option value="lowStock">Low Stock</option>
+                        <option value="ordered">Ordered</option>
+                        <option value="discontinued">Discontinued</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        <span class="material-icons">save</span>
+                        <span>Add Item</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <div id="delete-modal" class="modal-overlay">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Delete Item</h2>
+                <button class="modal-close" id="delete-modal-close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="delete-message">Are you sure you want to delete this item? This action cannot be undone.</p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="delete-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="delete-confirm-btn">
+                    <span class="material-icons">delete</span>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audit Log Modal (admin only) -->
+    <div id="audit-modal" class="modal-overlay">
+        <div class="modal-content modal-xlarge">
+            <div class="modal-header">
+                <h2>Audit Log</h2>
+                <button class="modal-close" id="audit-modal-close">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div class="audit-log-body" id="audit-log-body">
+                <div style="padding:2rem;text-align:center;color:var(--text-secondary)">Loading…</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
